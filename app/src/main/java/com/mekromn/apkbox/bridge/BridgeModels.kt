@@ -92,6 +92,9 @@ data class BridgeRequest(
     val archiveDescription: String = "",
     val libraryFileId: String = "",
     val libraryPath: String = "",
+    val testNotes: String = "",
+    val rollbackContext: String = "",
+    val sourceRevision: String = "",
     val requiresBuildToken: Boolean = false,
     val allowDowngrade: Boolean = false,
     val autoLaunch: Boolean = false,
@@ -139,6 +142,9 @@ data class BridgeRequest(
         .put("archiveDescription", archiveDescription)
         .put("libraryFileId", libraryFileId)
         .put("libraryPath", libraryPath)
+        .put("testNotes", testNotes)
+        .put("rollbackContext", rollbackContext)
+        .put("sourceRevision", sourceRevision)
         .put("requiresBuildToken", requiresBuildToken)
         .put("allowDowngrade", allowDowngrade)
         .put("autoLaunch", autoLaunch)
@@ -238,6 +244,9 @@ data class BridgeRequest(
                 archiveDescription = json.optString("archiveDescription").trim().take(8_192),
                 libraryFileId = json.optString("libraryFileId").trim().take(256),
                 libraryPath = json.optString("libraryPath").trim().take(2_048),
+                testNotes = json.optString("testNotes").take(8_192),
+                rollbackContext = json.optString("rollbackContext").take(8_192),
+                sourceRevision = json.optString("sourceRevision").take(256),
                 requiresBuildToken = json.optBoolean("requiresBuildToken", false),
                 allowDowngrade = json.optBoolean("allowDowngrade", false),
                 autoLaunch = json.optBoolean("autoLaunch", false),
