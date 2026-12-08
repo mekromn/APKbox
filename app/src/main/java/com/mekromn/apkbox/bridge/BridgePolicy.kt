@@ -63,6 +63,7 @@ object BridgePolicy {
 
         BridgeCommandType.BUILD_START,
         BridgeCommandType.APK_INSTALL_URL,
+        BridgeCommandType.APK_ARCHIVE_URL,
         BridgeCommandType.JOB_RESUME -> BridgeRisk.MUTATING
 
         BridgeCommandType.SHELL -> classifyShell(request.command)
