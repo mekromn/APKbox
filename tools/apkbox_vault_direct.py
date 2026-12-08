@@ -49,7 +49,26 @@ def _open_index(archive):
 
 def list_records(backup):
     with zipfile.ZipFile(backup, 'r') as archive:
-        return _open_index(archive)
+        records = _open_index(archive)
+        for record in records:
+            sha = str(record.get('sha256', '')).lower()
+            if SHA.fullmatch(sha):
+                name = f'vault/provenance/{sha}.json'
+                if name in archive.namelist():
+                    aliases = json.loads(_read_small(archive, name))
+                    if not isinstance(aliases, list):
+                        raise ValueError('Invalid APKbox provenance history')
+                    record['provenanceAliases'] = [event for event in aliases
+                                                   if event.get('apkRecordId') == record.get('id')]
+        return records
+
+
+def search_records(backup, query):
+    needle = query.strip().casefold()
+    if not needle:
+        raise ValueError('Search query must not be empty')
+    records = list_records(backup)
+    return [r for r in records if needle in json.dumps(r, ensure_ascii=False).casefold()]
 
 
 def _parse_manifest(data):
@@ -144,10 +163,13 @@ def main():
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--list', action='store_true')
     group.add_argument('--record-id')
+    group.add_argument('--search')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     if args.list:
         print(json.dumps(list_records(args.backup), indent=2))
+    elif args.search is not None:
+        print(json.dumps(search_records(args.backup, args.search), indent=2))
     else:
         if args.output is None:
             parser.error('--output is required when --record-id is used')
