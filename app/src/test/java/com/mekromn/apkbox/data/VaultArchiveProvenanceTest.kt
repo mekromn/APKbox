@@ -27,6 +27,9 @@ class VaultArchiveProvenanceTest {
         displayName = name, archiveTitle = name,
         archiveDescription = "Features for $name",
         libraryFileId = "lib-$id", libraryPath = "/$name",
+        testNotes = "Validated and reverted $name against baseline",
+        rollbackContext = "Restore predecessor if camera preview fails",
+        sourceRevision = "commit-1234",
     )
 
     @Test
@@ -42,6 +45,28 @@ class VaultArchiveProvenanceTest {
             assertEquals("lib-req-1", events.getJSONObject(0).getString("libraryFileId"))
             assertEquals("/second.apk", events.getJSONObject(1).getString("libraryPath"))
             assertEquals("record-42", events.getJSONObject(1).getString("apkRecordId"))
+            assertEquals("Validated and reverted second.apk against baseline", events.getJSONObject(1).getString("testNotes"))
+            assertEquals("Restore predecessor if camera preview fails", events.getJSONObject(1).getString("rollbackContext"))
+            assertEquals("commit-1234", events.getJSONObject(1).getString("sourceRevision"))
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun reusedRequestIdCannotSilentlyRewriteHistoricalContext() {
+        val root = Files.createTempDirectory("apkbox-provenance-test").toFile()
+        try {
+            val ledger = VaultArchiveProvenance(root)
+            val original = request("req-1", "first.apk")
+            ledger.record(original, apk())
+            val rewritten = original.copy(rollbackContext = "erase old regression details")
+            assertThrows(IllegalStateException::class.java) {
+                ledger.record(rewritten, apk())
+            }
+            val events = JSONArray(root.resolve("provenance/$sha.json").readText())
+            assertEquals(1, events.length())
+            assertEquals(original.rollbackContext, events.getJSONObject(0).getString("rollbackContext"))
         } finally {
             root.deleteRecursively()
         }
