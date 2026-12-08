@@ -42,7 +42,13 @@ class VaultArchiveProvenance(private val vaultRoot: File) {
             if (existing.optString("requestId") == request.id) {
                 check(existing.optString("apkRecordId") == apk.id &&
                     existing.optString("libraryFileId") == request.libraryFileId &&
-                    existing.optString("libraryPath") == request.libraryPath) {
+                    existing.optString("libraryPath") == request.libraryPath &&
+                    existing.optString("originalName") == request.displayName &&
+                    existing.optString("title") == request.archiveTitle &&
+                    existing.optString("description") == request.archiveDescription &&
+                    existing.optString("testNotes") == request.testNotes &&
+                    existing.optString("rollbackContext") == request.rollbackContext &&
+                    existing.optString("sourceRevision") == request.sourceRevision) {
                     "The same request ID already belongs to a different source alias."
                 }
                 return
@@ -64,7 +70,10 @@ class VaultArchiveProvenance(private val vaultRoot: File) {
             .put("libraryPath", request.libraryPath)
             .put("originalName", request.displayName)
             .put("title", request.archiveTitle)
-            .put("description", request.archiveDescription))
+            .put("description", request.archiveDescription)
+            .put("testNotes", request.testNotes)
+            .put("rollbackContext", request.rollbackContext)
+            .put("sourceRevision", request.sourceRevision))
 
         val temporary = File(directory, ".$digest.${UUID.randomUUID()}.tmp")
         try {
