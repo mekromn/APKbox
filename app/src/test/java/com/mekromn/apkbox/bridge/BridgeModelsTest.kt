@@ -87,6 +87,11 @@ class BridgeModelsTest {
             saveToProject = true,
             projectName = "Camera",
             archiveTitle = "Known working",
+            libraryFileId = "lib-original-id",
+            libraryPath = "/CameraR42.apk",
+            testNotes = "HDR and startup verified on device",
+            rollbackContext = "Revert to R41 if color matrix fails",
+            sourceRevision = "commit:abc123",
         )
         assertEquals(valid, BridgeRequest.fromJson(valid.toJson()))
         listOf(
