@@ -78,6 +78,30 @@ class BridgeModelsTest {
     }
 
     @Test
+    fun archiveOnlyRequestRequiresExactHashAndHttpsSource() {
+        val valid = BridgeRequest(
+            id = "archive-001",
+            type = BridgeCommandType.APK_ARCHIVE_URL,
+            downloadUrl = "https://example.com/release.apk",
+            expectedApkSha256 = "a".repeat(64),
+            saveToProject = true,
+            projectName = "Camera",
+            archiveTitle = "Known working",
+        )
+        assertEquals(valid, BridgeRequest.fromJson(valid.toJson()))
+        listOf(
+            JSONObject().put("id", "archive-002").put("type", "APK_ARCHIVE_URL"),
+            JSONObject().put("id", "archive-003").put("type", "APK_ARCHIVE_URL")
+                .put("downloadUrl", "https://example.com/a.apk").put("expectedApkSha256", "bad"),
+            JSONObject().put("id", "archive-004").put("type", "APK_ARCHIVE_URL")
+                .put("downloadUrl", "https://example.com/a.apk").put("expectedApkSha256", "a".repeat(64))
+                .put("autoLaunch", true),
+        ).forEach { json ->
+            assertThrows(IllegalArgumentException::class.java) { BridgeRequest.fromJson(json) }
+        }
+    }
+
+    @Test
     fun universalJobInventoryAndApkRetrievalFieldsRoundTrip() {
         val original = BridgeRequest(
             id = "apk-pull-001",
