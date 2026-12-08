@@ -37,3 +37,18 @@ python tools/library_migration.py --source original.apk --recovered independentl
 ```
 
 The resulting receipt deliberately has `deleteAuthorized: false`; it verifies only the local round-trip and cannot by itself certify ongoing vault availability or authorize cleanup.
+
+
+## Six non-negotiable migration safeguards (adopted 2026-12-08)
+
+1. **Exact original artifact identity:** Preserve original signed APK bytes and full-file SHA-256; never treat matching names, package IDs, signatures or version codes as byte identity.
+2. **History without omission:** Retain all original filenames, historical labels, feature notes, test results, previous-file revisions, rollback context, signing fingerprint, project mapping, source code and associated model assets. No guessed substitutions.
+3. **Portable export:** APKbox archive operations must support exporting an ordinary standalone, signed APK whose SHA-256 matches the input.
+4. **Independent recovery:** No migration retirement candidate without at least two distinct off-device failure domains/provider accounts and separately read-back, byte-verified APK exports. A single phone or single storage account is not sufficient. `tools/migration_guard.py` checks declared account/provider differences and actual readbacks; those labels must also be independently verified by the operator.
+5. **Partial inspection:** Ability to inspect APK metadata and extract individual ZIP entries without reconstructing the full APK; per-chunk verification is mandatory, but must never masquerade as a full-file SHA-256 check when only some chunks were read.
+6. **Never delete automatically:** No migration command may delete ChatGPT Library content. Even fully verified receipts use `deleteAuthorized: false`. Exact old Library URLs may fail after Trash; no fully unchanged-link guarantee exists unless the platform supports transparent aliasing. Explicit permission for each specific cleanup batch remains necessary.
+
+### Zero-loss interpretation
+- **Zero binary/history loss:** Possible in principle with verified independent redundant backups, full provenance and portable export, subject to tested systems.
+- **Zero URL/link/availability disruption everywhere:** Not guaranteed when a ChatGPT Library file is moved to Trash. A recovery index is not a transparent redirect. For projects requiring original ChatGPT link continuity, leave those files active.
+- **No new Library growth:** Once the external ingestion/backup pipeline is deployed and verified, store future build bytes in APKbox, retaining compact searchable references in ChatGPT instead of duplicate standalone APK uploads.
