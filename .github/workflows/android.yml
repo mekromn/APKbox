@@ -2,7 +2,7 @@ name: Smart APKbox Validation · Android 16
 
 on:
   push:
-    branches: [main, feature/remote-debug-bridge, feature/screen-agent]
+    branches: [main, feature/remote-debug-bridge, feature/screen-agent, feat/archive-only-direct-vault]
     paths:
       - 'app/src/**'
       - 'app/build.gradle.kts'
