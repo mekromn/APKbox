@@ -8,6 +8,7 @@ import java.io.FileOutputStream
 
 enum class DurableJobType {
     REMOTE_APK_INSTALL,
+    REMOTE_APK_ARCHIVE,
     BUILD_RUNNER,
     APK_PULL,
     ARTIFACT_INGEST,
