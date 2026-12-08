@@ -20,6 +20,7 @@ enum class BridgeCommandType {
     PICTURE_MESSAGE,
 
     APK_INSTALL_URL,
+    APK_ARCHIVE_URL,
 
     JOB_LIST,
     JOB_STATUS,
@@ -194,6 +195,14 @@ data class BridgeRequest(
             }
             when (type) {
                 BridgeCommandType.APK_INSTALL_URL -> require(downloadUrl.isNotBlank()) { "APK_INSTALL_URL requires downloadUrl." }
+                BridgeCommandType.APK_ARCHIVE_URL -> {
+                    require(downloadUrl.isNotBlank()) { "APK_ARCHIVE_URL requires an HTTPS downloadUrl." }
+                    require(shaRegex.matches(expectedApkSha256)) { "APK_ARCHIVE_URL requires exact expectedApkSha256." }
+                    require(json.optBoolean("saveToProject", false)) { "APK_ARCHIVE_URL requires saveToProject=true." }
+                    require(!json.optBoolean("autoLaunch", false) && !json.optBoolean("allowDowngrade", false)) {
+                        "APK_ARCHIVE_URL must not request installation or launch behavior."
+                    }
+                }
                 BridgeCommandType.JOB_STATUS,
                 BridgeCommandType.JOB_CANCEL,
                 BridgeCommandType.JOB_RESUME -> require(jobId.isNotBlank()) { "${type.name} requires jobId." }
