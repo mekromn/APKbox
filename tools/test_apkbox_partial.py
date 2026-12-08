@@ -31,11 +31,14 @@ def fixture_backup(tmp_path, corrupt=False):
             {'id': 'record-1', 'sha256': sha, 'sizeBytes': len(payload), 'packageName': 'com.example'}
         ]}))
         manifest = b'APKBOXM1' + struct.pack('>i', len(chunks))
+        written = set()
         for index, chunk in enumerate(chunks):
             digest = hashlib.sha256(chunk).hexdigest()
             manifest += bytes.fromhex(digest) + struct.pack('>i', len(chunk))
-            data = bytes([chunk[0]^1])+chunk[1:] if corrupt and index==0 else chunk
-            outer.writestr(f'vault/chunks/{digest[:2]}/{digest}.chunk', data)
+            if digest not in written:
+                data = bytes([chunk[0]^1])+chunk[1:] if corrupt and index==0 else chunk
+                outer.writestr(f'vault/chunks/{digest[:2]}/{digest}.chunk', data)
+                written.add(digest)
         outer.writestr('vault/manifests/record-1.apkm', manifest)
     return backup, manifest_content, len(chunks)
 
