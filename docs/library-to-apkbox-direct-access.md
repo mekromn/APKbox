@@ -17,6 +17,8 @@ Use `APK_ARCHIVE_URL` only **after a fresh device state** advertises the command
   "projectName": "Pixel Camera",
   "displayName": "original-build-name.apk",
   "archiveTitle": "Version/feature label",
+  "libraryFileId": "ORIGINAL_LIBRARY_FILE_ID",
+  "libraryPath": "/original-build-name.apk",
   "archiveDescription": "Original Library file ID, path, source commit and test notes",
   "reason": "Preserve a verified APK without installing it"
 }
@@ -42,6 +44,7 @@ If an independent, current `APKBOX_BACKUP_V1` ZIP exists in the agent's accessib
 
 ```bash
 python tools/apkbox_vault_direct.py --backup /trusted/APKbox-master.zip --list
+python tools/apkbox_vault_direct.py --backup /trusted/APKbox-master.zip --search "Camera R42"
 python tools/apkbox_vault_direct.py --backup /trusted/APKbox-master.zip \
   --record-id RECORD_ID --output /tmp/verified.apk
 ```
