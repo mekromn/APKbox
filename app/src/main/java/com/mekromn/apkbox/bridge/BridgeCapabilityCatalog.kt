@@ -170,6 +170,8 @@ object BridgeCapabilityCatalog {
                 .put("neverInstallsOrLaunches", true)
                 .put("usesFastestExactLocalSource", true)
                 .put("savesContentDefinedVaultChunks", true)
+                .put("preservesHistoricalAliases", true)
+                .put("provenanceFields", JSONArray(listOf("libraryFileId", "libraryPath", "displayName", "archiveTitle", "archiveDescription")))
                 .put("verifiesVaultReconstruction", true)
                 .put("durableJob", true)
                 .put("freshApprovalAlways", true)
