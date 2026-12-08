@@ -9,6 +9,7 @@ import com.mekromn.apkbox.artifacts.ArtifactSpec
 import com.mekromn.apkbox.artifacts.IngestedArtifact
 import com.mekromn.apkbox.data.ApkInspector
 import com.mekromn.apkbox.data.LibraryStore
+import com.mekromn.apkbox.data.VaultArchiveProvenance
 import com.mekromn.apkbox.jobs.DurableJobEngine
 import com.mekromn.apkbox.jobs.DurableJobState
 import com.mekromn.apkbox.jobs.DurableJobType
@@ -332,6 +333,10 @@ class RemoteApkInstallCoordinator(
                 responseRequestId, risk, started, jobId,
                 "Archive-only request completed without a persistent APKbox record.", resumable = false,
             )
+            val provenance = runCatching { VaultArchiveProvenance(appContext).record(request, saved) }
+            if (provenance.isFailure) return fail(responseRequestId, risk, started, jobId,
+                "Append-only recovery provenance could not be saved: ${message(provenance.exceptionOrNull()!!)}",
+                resumable = true)
             jobs.stage(jobId, "VERIFYING_VAULT", "Reconstructing and verifying archived APK directly from vault chunks.",
                 cancellable = true, resumable = true)
             val restored = runCatching {
@@ -500,6 +505,9 @@ class RemoteApkInstallCoordinator(
             library.records.value.firstOrNull {
                 it.projectId == project.id && it.sha256.equals(sha256, ignoreCase = true)
             }?.let { existing ->
+                // Archive-only aliases belong in the append-only provenance ledger. Never
+                // overwrite a previous build's feature title/description for matching bytes.
+                if (request.type == BridgeCommandType.APK_ARCHIVE_URL) return@withContext existing
                 if (request.archiveTitle.isNotBlank() || request.archiveDescription.isNotBlank()) {
                     library.updateRecordDetails(
                         recordId = existing.id,
