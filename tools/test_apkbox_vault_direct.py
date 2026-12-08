@@ -4,10 +4,10 @@ import struct
 import zipfile
 
 import pytest
-from apkbox_vault_direct import list_records, restore_record
+from apkbox_vault_direct import list_records, restore_record, search_records
 
 
-def sample_backup(path, *, damage_chunk=False, missing_chunk=False, damage_sha=False):
+def sample_backup(path, *, damage_chunk=False, missing_chunk=False, damage_sha=False, aliases=False):
     first, second = b'APK-BYTES-v1', b'\x00\xff' * 10
     content = first + second
     sha = hashlib.sha256(content).hexdigest()
@@ -22,6 +22,8 @@ def sample_backup(path, *, damage_chunk=False, missing_chunk=False, damage_sha=F
         z.writestr('backup.json', json.dumps({'format': 'APKBOX_BACKUP_V1'}))
         z.writestr('vault/library.json', json.dumps({'records': [record]}))
         z.writestr('vault/manifests/record-1.apkm', manifest)
+        if aliases:
+            z.writestr(f'vault/provenance/{sha}.json', json.dumps([{'apkRecordId': 'record-1', 'originalName': 'Camera Fixed Lens.apk', 'libraryPath': '/PixelCamera/R42.apk', 'title': 'Camera R42'}]))
         for i, (digest, part) in enumerate(chunks):
             if missing_chunk and i == 1:
                 continue
@@ -75,3 +77,11 @@ def test_missing_record_fails_closed(tmp_path):
     sample_backup(backup)
     with pytest.raises(KeyError):
         restore_record(backup, 'unknown', tmp_path/'never.apk')
+
+def test_direct_search_finds_historical_aliases(tmp_path):
+    backup = tmp_path / 'vault.zip'
+    sample_backup(backup, aliases=True)
+    records = list_records(backup)
+    assert records[0]['provenanceAliases'][0]['originalName'] == 'Camera Fixed Lens.apk'
+    assert len(search_records(backup, 'R42')) == 1
+    assert len(search_records(backup, 'not-a-build')) == 0
