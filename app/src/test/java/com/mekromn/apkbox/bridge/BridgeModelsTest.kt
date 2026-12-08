@@ -95,7 +95,7 @@ class BridgeModelsTest {
                 .put("downloadUrl", "https://example.com/a.apk").put("expectedApkSha256", "bad"),
             JSONObject().put("id", "archive-004").put("type", "APK_ARCHIVE_URL")
                 .put("downloadUrl", "https://example.com/a.apk").put("expectedApkSha256", "a".repeat(64))
-                .put("autoLaunch", true),
+                .put("saveToProject", true).put("autoLaunch", true),
         ).forEach { json ->
             assertThrows(IllegalArgumentException::class.java) { BridgeRequest.fromJson(json) }
         }
