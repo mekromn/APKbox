@@ -704,6 +704,7 @@ class RemoteBridgeService : Service() {
         BridgeCommandType.MESSAGE_HEADS_UP -> "Heads-up message: ${request.message.take(180)}"
         BridgeCommandType.PICTURE_MESSAGE -> "Picture message: ${request.title.ifBlank { request.imagePath }.take(180)}"
         BridgeCommandType.APK_INSTALL_URL -> "Resolve/download and unattended-install APK from ${request.downloadUrl.take(150)}${if (request.saveToProject) " and save it to APKbox" else ""}"
+        BridgeCommandType.APK_ARCHIVE_URL -> "Archive exact SHA-256-verified APK in APKbox without installation"
         BridgeCommandType.JOB_LIST -> "List durable APKbox jobs"
         BridgeCommandType.JOB_STATUS -> "Read job ${request.jobId}"
         BridgeCommandType.JOB_CANCEL -> "Cancel job ${request.jobId} at a safe boundary"
