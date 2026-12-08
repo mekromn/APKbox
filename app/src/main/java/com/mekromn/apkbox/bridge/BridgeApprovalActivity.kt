@@ -288,6 +288,7 @@ private fun requestSummaryForApproval(request: BridgeRequest): String = when (re
     BridgeCommandType.MESSAGE_HEADS_UP -> "Show an expandable heads-up notification"
     BridgeCommandType.PICTURE_MESSAGE -> "Fetch and show a private Continuity image with title/caption"
     BridgeCommandType.APK_INSTALL_URL -> "Resolve/download and unattended-install an exact APK${if (request.saveToProject) ", saving it to an APKbox project" else ""}"
+    BridgeCommandType.APK_ARCHIVE_URL -> "Archive an exact SHA-256-verified APK in APKbox without installing or launching it"
     BridgeCommandType.JOB_LIST -> "List APKbox durable jobs"
     BridgeCommandType.JOB_STATUS -> "Read durable job '${request.jobId}'"
     BridgeCommandType.JOB_CANCEL -> "Cancel durable job '${request.jobId}' at its next safe boundary"

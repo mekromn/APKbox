@@ -1,0 +1,28 @@
+name: Direct APKbox vault recovery
+on:
+  push:
+    paths:
+      - 'tools/apkbox_vault_direct.py'
+      - 'tools/test_apkbox_vault_direct.py'
+      - 'tools/apkbox_vault_partial.py'
+      - 'tools/test_apkbox_partial.py'
+      - '.github/workflows/apkbox-direct-recovery.yml'
+  pull_request:
+    paths:
+      - 'tools/apkbox_vault_direct.py'
+      - 'tools/test_apkbox_vault_direct.py'
+      - 'tools/apkbox_vault_partial.py'
+      - 'tools/test_apkbox_partial.py'
+      - '.github/workflows/apkbox-direct-recovery.yml'
+permissions:
+  contents: read
+jobs:
+  direct-recovery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pytest
+      - run: python -m pytest -q tools/test_apkbox_vault_direct.py tools/test_apkbox_partial.py

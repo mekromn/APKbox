@@ -115,6 +115,14 @@ class BridgePolicyTest {
     }
 
     @Test
+    fun archiveOnlyIsAlwaysMutatingAndCannotAutoExecute() {
+        val archive = request(BridgeCommandType.APK_ARCHIVE_URL)
+        assertEquals(BridgeRisk.MUTATING, BridgePolicy.classify(archive))
+        assertFalse(BridgePolicy.mayAutoExecute(archive, trustedUntil, true, true, now))
+        assertFalse(BridgePolicy.trustedSessionEligible(archive))
+    }
+
+    @Test
     fun autonomousStartAndResumeNeverInheritTrustedSession() {
         listOf(BridgeCommandType.AGENT_START, BridgeCommandType.AGENT_RESUME).forEach { type ->
             val request = request(type, packageName = "com.example.app", runId = "camera-run-42")

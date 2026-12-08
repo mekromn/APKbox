@@ -9,6 +9,7 @@ import com.mekromn.apkbox.artifacts.ArtifactSpec
 import com.mekromn.apkbox.artifacts.IngestedArtifact
 import com.mekromn.apkbox.data.ApkInspector
 import com.mekromn.apkbox.data.LibraryStore
+import com.mekromn.apkbox.data.VaultArchiveProvenance
 import com.mekromn.apkbox.jobs.DurableJobEngine
 import com.mekromn.apkbox.jobs.DurableJobState
 import com.mekromn.apkbox.jobs.DurableJobType
@@ -18,6 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
+import java.io.OutputStream
 
 /**
  * One-request remote APK deployment backed by APKbox's universal durable job + artifact layers.
@@ -42,14 +44,22 @@ class RemoteApkInstallCoordinator(
 
     suspend fun execute(request: BridgeRequest, risk: BridgeRisk): BridgeResult {
         val jobId = request.jobId.ifBlank { request.id }
+        val archiveOnly = request.type == BridgeCommandType.APK_ARCHIVE_URL
+        val jobType = if (archiveOnly) DurableJobType.REMOTE_APK_ARCHIVE else DurableJobType.REMOTE_APK_INSTALL
         val existing = jobs.begin(
             jobId = jobId,
-            type = DurableJobType.REMOTE_APK_INSTALL,
+            type = jobType,
             requestId = request.id,
             packageName = request.packageName,
             projectId = request.projectId,
             payloadJson = request.toJson().toString(),
             resumable = true,
+        )
+        if (existing.type != jobType) return BridgeResult(
+            requestId = request.id,
+            status = BridgeResultStatus.INVALID,
+            risk = risk,
+            detail = "Job '$jobId' belongs to ${existing.type}, not $jobType.",
         )
         when (existing.state) {
             DurableJobState.SUCCEEDED -> return BridgeResult(
@@ -65,7 +75,7 @@ class RemoteApkInstallCoordinator(
                 requestId = request.id,
                 status = BridgeResultStatus.INVALID,
                 risk = risk,
-                detail = "Remote APK job '$jobId' already exists in ${existing.state}. Use JOB_RESUME when resumable; do not repeat APK_INSTALL_URL.",
+                detail = "Remote APK job '$jobId' already exists in ${existing.state}. Use JOB_RESUME when resumable; do not repeat a start request.",
             )
             DurableJobState.CANCELLED -> return BridgeResult(
                 requestId = request.id,
@@ -80,7 +90,7 @@ class RemoteApkInstallCoordinator(
                 risk = risk,
                 detail = "Remote APK job '$jobId' is already active in ${existing.state}.",
             )
-            DurableJobState.CREATED -> jobs.start(jobId, "Remote APK deployment started.")
+            DurableJobState.CREATED -> jobs.start(jobId, if (archiveOnly) "Exact APK archive started." else "Remote APK deployment started.")
         }
         return runTransaction(request, request.id, risk, jobId)
     }
@@ -92,7 +102,7 @@ class RemoteApkInstallCoordinator(
             risk = risk,
             detail = "Job '$jobId' was not found.",
         )
-        if (job.type != DurableJobType.REMOTE_APK_INSTALL) {
+        if (job.type !in setOf(DurableJobType.REMOTE_APK_INSTALL, DurableJobType.REMOTE_APK_ARCHIVE)) {
             return BridgeResult(
                 requestId = controllerRequest.id,
                 status = BridgeResultStatus.INVALID,
@@ -133,6 +143,15 @@ class RemoteApkInstallCoordinator(
                 detail = "Job '$jobId' cannot resume because its original request payload is unavailable: ${message(failure)}",
             )
         }
+        val expectedType = if (original.type == BridgeCommandType.APK_ARCHIVE_URL) {
+            DurableJobType.REMOTE_APK_ARCHIVE
+        } else DurableJobType.REMOTE_APK_INSTALL
+        if (job.type != expectedType) return BridgeResult(
+            requestId = controllerRequest.id,
+            status = BridgeResultStatus.INVALID,
+            risk = risk,
+            detail = "Saved original request and durable job type disagree.",
+        )
         jobs.prepareResume(jobId)
         return runTransaction(original.copy(jobId = jobId), controllerRequest.id, risk, jobId)
     }
@@ -144,11 +163,18 @@ class RemoteApkInstallCoordinator(
         jobId: String,
     ): BridgeResult {
         val started = System.currentTimeMillis()
+        val archiveOnly = request.type == BridgeCommandType.APK_ARCHIVE_URL
         val url = request.downloadUrl.trim()
         if (!url.startsWith("https://", ignoreCase = true)) {
             return fail(responseRequestId, risk, started, jobId, "Remote APK URL must use HTTPS.", resumable = false)
         }
         val expectedSha = request.expectedApkSha256.trim().lowercase()
+        if (archiveOnly && (!SHA_REGEX.matches(expectedSha) || !request.saveToProject ||
+                request.autoLaunch || request.allowDowngrade)) {
+            return fail(responseRequestId, risk, started, jobId,
+                "APK_ARCHIVE_URL requires exact SHA-256 and saveToProject=true; install/launch options are forbidden.",
+                resumable = false)
+        }
         if (expectedSha.isNotBlank() && !SHA_REGEX.matches(expectedSha)) {
             return fail(responseRequestId, risk, started, jobId, "expectedApkSha256 must be blank or exactly 64 hexadecimal characters.", resumable = false)
         }
@@ -302,6 +328,51 @@ class RemoteApkInstallCoordinator(
             }
         } else null
 
+        if (archiveOnly) {
+            val saved = record ?: return fail(
+                responseRequestId, risk, started, jobId,
+                "Archive-only request completed without a persistent APKbox record.", resumable = false,
+            )
+            val provenance = runCatching { VaultArchiveProvenance(appContext).record(request, saved) }
+            if (provenance.isFailure) return fail(responseRequestId, risk, started, jobId,
+                "Append-only recovery provenance could not be saved: ${message(provenance.exceptionOrNull()!!)}",
+                resumable = true)
+            jobs.stage(jobId, "VERIFYING_VAULT", "Reconstructing and verifying archived APK directly from vault chunks.",
+                cancellable = true, resumable = true)
+            val restored = runCatching {
+                var bytes = 0L
+                library.streamApk(saved, object : OutputStream() {
+                    override fun write(b: Int) { bytes++ }
+                    override fun write(b: ByteArray, off: Int, len: Int) { bytes += len }
+                })
+                check(bytes == artifact.sizeBytes) { "Vault replay size mismatch." }
+            }
+            if (restored.isFailure) return fail(responseRequestId, risk, started, jobId,
+                "Vault reconstruction failed: ${message(restored.exceptionOrNull()!!)}", resumable = true)
+            val output = JSONObject()
+                .put("jobId", jobId)
+                .put("archiveOnly", true)
+                .put("installed", false)
+                .put("apkSha256", artifact.sha256)
+                .put("apkRecordId", saved.id)
+                .put("projectId", saved.projectId)
+                .put("packageName", archive.packageName)
+                .put("bytesVerified", artifact.sizeBytes)
+                .put("artifactSourceKind", if (artifact.sourceUrl.startsWith("local://")) "EXACT_LOCAL" else "HTTPS")
+                .put("artifactCacheHit", artifact.cacheHit)
+                .put("retrievalCommand", "APK_PULL")
+                .toString(2)
+            jobs.succeed(jobId, "APK archived and independently reconstructed from vault chunks; nothing installed.", output)
+            return BridgeResult(
+                requestId = responseRequestId,
+                status = BridgeResultStatus.SUCCESS,
+                risk = risk,
+                detail = "Exact APK archived as ${saved.id} and vault reconstruction verified; nothing installed.",
+                output = output,
+                durationMs = System.currentTimeMillis() - started,
+            )
+        }
+
         val installed = ApkInspector.inspectInstalled(appContext, archive.packageName)
         if (installed != null &&
             !installed.signingCertSha256.isNullOrBlank() &&
@@ -434,6 +505,9 @@ class RemoteApkInstallCoordinator(
             library.records.value.firstOrNull {
                 it.projectId == project.id && it.sha256.equals(sha256, ignoreCase = true)
             }?.let { existing ->
+                // Archive-only aliases belong in the append-only provenance ledger. Never
+                // overwrite a previous build's feature title/description for matching bytes.
+                if (request.type == BridgeCommandType.APK_ARCHIVE_URL) return@withContext existing
                 if (request.archiveTitle.isNotBlank() || request.archiveDescription.isNotBlank()) {
                     library.updateRecordDetails(
                         recordId = existing.id,

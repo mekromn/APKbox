@@ -1,0 +1,41 @@
+name: APKbox Archive Bridge Unit Tests
+on:
+  push:
+    branches: [feat/archive-only-direct-vault]
+    paths:
+      - 'app/src/main/java/**'
+      - 'app/src/test/**'
+      - '.github/workflows/archive-bridge-unit.yml'
+  pull_request:
+    paths:
+      - 'app/src/main/java/**'
+      - 'app/src/test/**'
+      - '.github/workflows/archive-bridge-unit.yml'
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Ensure Android build SDK without emulator image
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${ANDROID_HOME:=/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' -perm -111 | sort -V | tail -n 1)"
+          test -x "$sdkmanager"
+          if [ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" ] || [ ! -x "$ANDROID_HOME/build-tools/36.0.0/aapt2" ]; then
+            "$sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+          fi
+      - name: Run exact bridge and provenance unit tests
+        run: gradle :app:testDebugUnitTest --stacktrace

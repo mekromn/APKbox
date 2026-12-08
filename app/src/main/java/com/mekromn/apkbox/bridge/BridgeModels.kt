@@ -20,6 +20,7 @@ enum class BridgeCommandType {
     PICTURE_MESSAGE,
 
     APK_INSTALL_URL,
+    APK_ARCHIVE_URL,
 
     JOB_LIST,
     JOB_STATUS,
@@ -89,6 +90,11 @@ data class BridgeRequest(
     val displayName: String = "",
     val archiveTitle: String = "",
     val archiveDescription: String = "",
+    val libraryFileId: String = "",
+    val libraryPath: String = "",
+    val testNotes: String = "",
+    val rollbackContext: String = "",
+    val sourceRevision: String = "",
     val requiresBuildToken: Boolean = false,
     val allowDowngrade: Boolean = false,
     val autoLaunch: Boolean = false,
@@ -134,6 +140,11 @@ data class BridgeRequest(
         .put("displayName", displayName)
         .put("archiveTitle", archiveTitle)
         .put("archiveDescription", archiveDescription)
+        .put("libraryFileId", libraryFileId)
+        .put("libraryPath", libraryPath)
+        .put("testNotes", testNotes)
+        .put("rollbackContext", rollbackContext)
+        .put("sourceRevision", sourceRevision)
         .put("requiresBuildToken", requiresBuildToken)
         .put("allowDowngrade", allowDowngrade)
         .put("autoLaunch", autoLaunch)
@@ -194,6 +205,14 @@ data class BridgeRequest(
             }
             when (type) {
                 BridgeCommandType.APK_INSTALL_URL -> require(downloadUrl.isNotBlank()) { "APK_INSTALL_URL requires downloadUrl." }
+                BridgeCommandType.APK_ARCHIVE_URL -> {
+                    require(downloadUrl.isNotBlank()) { "APK_ARCHIVE_URL requires an HTTPS downloadUrl." }
+                    require(shaRegex.matches(expectedApkSha256)) { "APK_ARCHIVE_URL requires exact expectedApkSha256." }
+                    require(json.optBoolean("saveToProject", false)) { "APK_ARCHIVE_URL requires saveToProject=true." }
+                    require(!json.optBoolean("autoLaunch", false) && !json.optBoolean("allowDowngrade", false)) {
+                        "APK_ARCHIVE_URL must not request installation or launch behavior."
+                    }
+                }
                 BridgeCommandType.JOB_STATUS,
                 BridgeCommandType.JOB_CANCEL,
                 BridgeCommandType.JOB_RESUME -> require(jobId.isNotBlank()) { "${type.name} requires jobId." }
@@ -223,6 +242,11 @@ data class BridgeRequest(
                 displayName = json.optString("displayName").trim().take(256),
                 archiveTitle = json.optString("archiveTitle").trim().take(256),
                 archiveDescription = json.optString("archiveDescription").trim().take(8_192),
+                libraryFileId = json.optString("libraryFileId").trim().take(256),
+                libraryPath = json.optString("libraryPath").trim().take(2_048),
+                testNotes = json.optString("testNotes").take(8_192),
+                rollbackContext = json.optString("rollbackContext").take(8_192),
+                sourceRevision = json.optString("sourceRevision").take(256),
                 requiresBuildToken = json.optBoolean("requiresBuildToken", false),
                 allowDowngrade = json.optBoolean("allowDowngrade", false),
                 autoLaunch = json.optBoolean("autoLaunch", false),

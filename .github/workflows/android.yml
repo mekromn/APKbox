@@ -2,7 +2,7 @@ name: Smart APKbox Validation · Android 16
 
 on:
   push:
-    branches: [main, feature/remote-debug-bridge, feature/screen-agent]
+    branches: [main, feature/remote-debug-bridge, feature/screen-agent, feat/archive-only-direct-vault]
     paths:
       - 'app/src/**'
       - 'app/build.gradle.kts'
@@ -68,8 +68,16 @@ jobs:
         with:
           gradle-version: '8.13'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Validate installed Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${ANDROID_HOME:=/usr/local/lib/android/sdk}"
+          test -d "$ANDROID_HOME"
+          sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' -type f -perm -111 | sort -V | tail -n 1)"
+          test -x "$sdkmanager"
+          echo "$(dirname "$sdkmanager")" >> "$GITHUB_PATH"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
 
       - name: Install Android 16 build SDK
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"

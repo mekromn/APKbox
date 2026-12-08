@@ -101,7 +101,8 @@ class BridgeExecutor(
                     success(request, risk, detail, started)
                 }
 
-                BridgeCommandType.APK_INSTALL_URL -> remoteApkInstaller.execute(request, risk)
+                BridgeCommandType.APK_INSTALL_URL,
+                BridgeCommandType.APK_ARCHIVE_URL -> remoteApkInstaller.execute(request, risk)
                 BridgeCommandType.PROJECT_LIST,
                 BridgeCommandType.PROJECT_GET,
                 BridgeCommandType.APK_LIST,
@@ -257,7 +258,8 @@ class BridgeExecutor(
                         durationMs = System.currentTimeMillis() - started,
                     )
                 }
-                DurableJobType.REMOTE_APK_INSTALL -> remoteApkInstaller.resume(request.jobId, request, risk)
+                DurableJobType.REMOTE_APK_INSTALL,
+                DurableJobType.REMOTE_APK_ARCHIVE -> remoteApkInstaller.resume(request.jobId, request, risk)
                 DurableJobType.APK_PULL -> {
                     val config = prefs.state.value
                     check(config.enabled) { "Remote Debug Bridge is not enabled." }

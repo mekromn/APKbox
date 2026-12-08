@@ -349,6 +349,7 @@ object BridgeApprovalOverlayController {
         BridgeCommandType.MESSAGE_HEADS_UP -> "Show an expandable heads-up bridge message"
         BridgeCommandType.PICTURE_MESSAGE -> "Show a private Continuity picture message"
         BridgeCommandType.APK_INSTALL_URL -> "Resolve/download and unattended-install an exact APK${if (request.saveToProject) ", saving it to APKbox" else ""}"
+        BridgeCommandType.APK_ARCHIVE_URL -> "Archive an exact verified APK in APKbox; no package install or launch"
         BridgeCommandType.JOB_LIST -> "List durable jobs"
         BridgeCommandType.JOB_STATUS -> "Read durable job '${request.jobId}'"
         BridgeCommandType.JOB_CANCEL -> "Cancel durable job '${request.jobId}' at a safe boundary"
