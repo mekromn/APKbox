@@ -74,7 +74,7 @@ class RemoteApkInstallCoordinator(
                 requestId = request.id,
                 status = BridgeResultStatus.INVALID,
                 risk = risk,
-                detail = "Remote APK job '$jobId' already exists in ${existing.state}. Use JOB_RESUME when resumable; do not repeat APK_INSTALL_URL.",
+                detail = "Remote APK job '$jobId' already exists in ${existing.state}. Use JOB_RESUME when resumable; do not repeat a start request.",
             )
             DurableJobState.CANCELLED -> return BridgeResult(
                 requestId = request.id,
@@ -89,7 +89,7 @@ class RemoteApkInstallCoordinator(
                 risk = risk,
                 detail = "Remote APK job '$jobId' is already active in ${existing.state}.",
             )
-            DurableJobState.CREATED -> jobs.start(jobId, "Remote APK deployment started.")
+            DurableJobState.CREATED -> jobs.start(jobId, if (archiveOnly) "Exact APK archive started." else "Remote APK deployment started.")
         }
         return runTransaction(request, request.id, risk, jobId)
     }
@@ -353,7 +353,7 @@ class RemoteApkInstallCoordinator(
                 .put("projectId", saved.projectId)
                 .put("packageName", archive.packageName)
                 .put("bytesVerified", artifact.sizeBytes)
-                .put("artifactSource", artifact.sourceUrl)
+                .put("artifactSourceKind", if (artifact.sourceUrl.startsWith("local://")) "EXACT_LOCAL" else "HTTPS")
                 .put("artifactCacheHit", artifact.cacheHit)
                 .put("retrievalCommand", "APK_PULL")
                 .toString(2)
