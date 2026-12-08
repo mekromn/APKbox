@@ -71,3 +71,18 @@ A source APK becomes a *candidate* for separately approved Trash only after:
 6. The user explicitly approves the exact Trash batch.
 
 Never delete source code, signing keys, unique project assets, or old known-working builds simply because an archive contains similarly named files.
+
+
+## Mandatory six-safeguard contract
+- Exact SHA-256 original bytes and portable standalone APK export must remain available.
+- Historical aliases, build features, `testNotes`, `rollbackContext`, `sourceRevision`, original Library IDs/paths, signing fingerprints and source references must survive deduplication. The archive provenance ledger stores them in the backed-up vault.
+- Use at least two separately verified off-device backup accounts/providers. One phone is not sufficient.
+- The offline reader can list or search builds and the partial reader can inspect/extract individual APK ZIP entries without full APK reconstruction. Partial extraction verifies referenced chunks and ZIP CRC, *not* the whole APK's SHA.
+- No archive operation ever removes the original from ChatGPT Library; no background auto-trash. Migration guard requires evidence and outputs `deleteAuthorized: false` even on full success.
+- Existing ChatGPT Library links cannot presently be redirected to APKbox. Do not promise completely unchanged link behavior after Trash. Keep links active until the user accepts any changed access workflow.
+
+### Partial-entry access
+```bash
+python tools/apkbox_vault_partial.py --backup /trusted/vault.zip --record-id EXACT_ID --list-entries
+python tools/apkbox_vault_partial.py --backup /trusted/vault.zip --record-id EXACT_ID --extract-entry AndroidManifest.xml --output /tmp/AndroidManifest.xml
+```
