@@ -1,0 +1,30 @@
+name: APKbox native vault and MCP contract
+on:
+  push:
+    branches: [feature/agent-vault-native-mcp]
+    paths:
+      - 'tools/agent_vault/**'
+      - 'skills/apkbox-agent-vault/**'
+      - '.github/workflows/agent-vault-native-mcp.yml'
+  pull_request:
+    paths:
+      - 'tools/agent_vault/**'
+      - 'skills/apkbox-agent-vault/**'
+      - '.github/workflows/agent-vault-native-mcp.yml'
+permissions:
+  contents: read
+jobs:
+  native-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/agent_vault/native_integration/requirements.txt
+      - run: python -m compileall -q tools/agent_vault
+      - name: Check full legacy and native vault suite plus real MCP protocol
+        env:
+          PYTHONPATH: 'tools/agent_vault:tools/agent_vault/native_integration'
+        run: python -m pytest -q tools/agent_vault/test_agent_vault.py tools/agent_vault/native_integration skills/apkbox-agent-vault/tests
