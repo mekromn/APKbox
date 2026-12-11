@@ -4,10 +4,12 @@ on:
     branches: [feature/agent-vault-native-mcp]
     paths:
       - 'tools/agent_vault/**'
+      - 'skills/apkbox-agent-vault/**'
       - '.github/workflows/agent-vault-native-mcp.yml'
   pull_request:
     paths:
       - 'tools/agent_vault/**'
+      - 'skills/apkbox-agent-vault/**'
       - '.github/workflows/agent-vault-native-mcp.yml'
 permissions:
   contents: read
@@ -25,4 +27,4 @@ jobs:
       - name: Check full legacy and native vault suite plus real MCP protocol
         env:
           PYTHONPATH: 'tools/agent_vault:tools/agent_vault/native_integration'
-        run: python -m pytest -q tools/agent_vault/test_agent_vault.py tools/agent_vault/native_integration
+        run: python -m pytest -q tools/agent_vault/test_agent_vault.py tools/agent_vault/native_integration skills/apkbox-agent-vault/tests
