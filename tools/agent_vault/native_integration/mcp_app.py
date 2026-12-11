@@ -32,7 +32,7 @@ def start_server(transport='stdio'):
     try:
         from mcp.server.fastmcp import FastMCP
     except ImportError as exc:
-        raise RuntimeError('Install the official MCP Python SDK (pip install mcp)') from exc
+        raise RuntimeError('Install supported MCP 1.x SDK (mcp>=1.15,<2)') from exc
 
     server=FastMCP('APKbox Virtual Vault',host='127.0.0.1',port=int(os.environ.get('APKV_PORT','8766')),
                    instructions=('Private, read-only-by-default APKbox artifact retrieval. '
