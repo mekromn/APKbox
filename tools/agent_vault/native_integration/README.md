@@ -14,7 +14,7 @@ This extends [APKbox PR #10](https://github.com/mekromn/APKbox/pull/10), **witho
 From `tools/agent_vault/`:
 
 ```bash
-python -m pip install -r native_integration/requirements.txt
+python -m pip install -r native_integration/requirements.txt  # pins supported MCP 1.x API
 export PYTHONPATH="$(pwd):$(pwd)/native_integration"
 export APKV_BACKUP_PATH=/protected/backups/real-APKbox-backup.zip
 export APKV_EXPORT_DIR=/protected/exports
