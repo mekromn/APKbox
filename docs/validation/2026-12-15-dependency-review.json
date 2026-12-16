@@ -1,6 +1,6 @@
 {
   "schema": "apkbox-dependency-impact-validation/v1",
-  "recordedAtUtc": "2026-12-16T05:22:25Z",
+  "recordedAtUtc": "2026-12-16T05:30:28Z",
   "userLocalDate": "2026-12-15",
   "repository": "mekromn/APKbox",
   "branch": "feat/mandatory-dependency-review",
@@ -36,24 +36,25 @@
     "pythonVersion": "3.12.16",
     "pytestVersion": "9.2.0",
     "exitCode": 0,
-    "passed": 434,
+    "passed": 446,
     "failed": 0,
-    "summary": "434 passed, 1 warning in 31.41s",
-    "durationSeconds": 31.41,
+    "summary": "446 passed, 1 warning in 32.04s",
+    "durationSeconds": 32.04,
     "warning": "Third-party anyio plugin uses the deprecated pytest CallSpec2 alias. Pytest-asyncio also emitted an unset default-loop-scope deprecation notice before collection.",
     "scope": [
       "Complete reviewer and malformed-input regression suite",
       "Original PR7 whole-byte/provenance tests and new strict dependency integration",
       "Complete agent-vault and native backup Python tests",
       "Actual MCP stdio search, inspection and missing-assessment KEEP round trip",
-      "Skill/tool contract consistency"
+      "Skill/tool contract consistency",
+      "PR7 adapter preserves and blocks unsupported provenance signals and conflicting Library revisions"
     ],
     "realMcpStdioExercised": true,
     "sourceSha256": {
       "tools/dependency_review.py": "e14ca8ae148523ef39cf8fb25dc08a99e128a1c9c2d9f3041d38dae98ffbd3a3",
       "tools/library_migration.py": "1e29bc1884f0daee6be2fc38bfc9a2cb862a3fc868ba9c43f66bd982a33d774a",
-      "tools/migration_guard.py": "cf9da732cd051925d5cd3bc729330ba705f942953d502151282e4a65ac88be41",
-      "tools/test_dependency_review.py": "d4de62c2e95e389325db67ff8da3aefbb5c82109043fce67a193d9d08705fb1b",
+      "tools/migration_guard.py": "edda0c1c67c7762fef48afedd5c84f41eed51f003b6c59abd152e4fd0c92d508",
+      "tools/test_dependency_review.py": "a13379e392c7874da882e951db7dd1922e881198e52a441f41e4e50a3d75b284",
       "tools/test_library_migration.py": "a3821e4e81b2f137834b1b635aa30e3681bf8f9d01c0fe5d5cba3431a1301832",
       "tools/agent_vault/native_integration/vault_tools.py": "3466554bae7583754170295a61f62d9834c895af8ada4abee576822524494886",
       "tools/agent_vault/native_integration/mcp_app.py": "216b46a74832a7ba1172bce9ba418b856d1e83cbd68bda99a88ae3ce013f4f2c",
@@ -61,7 +62,7 @@
       "tools/agent_vault/native_integration/test_mcp_protocol.py": "2831580fb8702ae835afe6f0cd523ca3cfdba58ee8f3885c38432993789193b7",
       "skills/apkbox-agent-vault/references/tool-contract.md": "78c0ed8a3c1b72f814b238d22f07cee54589f401c0056c593cef630e126aede6",
       "skills/apkbox-agent-vault/references/recovery-policy.md": "f1a9a99f9ae1383d2508a0bfd6caa4d6b9c2f2237c4e1f31fbe21f8e3cf1629e",
-      "tools/DEPENDENCY-REVIEW.md": "748f68bb8fa8825baf642e0a5bd9f290c0f11c3810df93b0904b7b984404c9b6",
+      "tools/DEPENDENCY-REVIEW.md": "1518c508117061d00b538191115ad875cde6ebcebf516afb1fc7931b1cffef94",
       "tools/fixtures/dependency-review-v1.json": "d18a2467d025b5cd2d8eb6c9e2d7d25dde3ece85e3f9094187a6efd90df14602",
       "tools/fixtures/redundant-apk-review.json": "0625dd786a364312e2b4d25d1919198404ec822676576fd35329289bc49958c2"
     },
@@ -69,6 +70,12 @@
       "path": "tools/fixtures/dependency-review-v1.json",
       "count": 26,
       "data": "Synthetic identities/evidence. NDK split lengths match the policy; original user bytes were not opened."
+    },
+    "adapterEnforcement": {
+      "unknownProvenanceFields": "Authoritative POLICY_HOLD plus UNRECOGNIZED_PROVENANCE_FIELD; original provenance preserved.",
+      "conflictingLibraryRevisionFields": "Authoritative POLICY_HOLD plus CONFLICTING_LIBRARY_REVISION; no silent preference.",
+      "focusedRegressionsAdded": 12,
+      "wholeByteVerificationPreserved": true
     }
   },
   "nativeValidation": {
@@ -136,5 +143,51 @@
     "compared": "Complete Python review_candidate and DW Space TypeScript reviewCandidate result objects at each fixed fixture time.",
     "dwSource": "lib/dependency-review.ts",
     "remoteProviderRestoresProven": false
-  }
+  },
+  "pythonValidationHistory": [
+    {
+      "recordedAtUtc": "2026-12-16T05:22:25Z",
+      "pythonValidation": {
+        "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tools:tools/agent_vault:tools/agent_vault/native_integration python3 -m pytest -q -p no:cacheprovider tools/test_dependency_review.py tools/test_library_migration.py tools/agent_vault skills/apkbox-agent-vault/tests",
+        "workingDirectory": "repository root",
+        "pythonVersion": "3.12.16",
+        "pytestVersion": "9.2.0",
+        "exitCode": 0,
+        "passed": 434,
+        "failed": 0,
+        "summary": "434 passed, 1 warning in 31.41s",
+        "durationSeconds": 31.41,
+        "warning": "Third-party anyio plugin uses the deprecated pytest CallSpec2 alias. Pytest-asyncio also emitted an unset default-loop-scope deprecation notice before collection.",
+        "scope": [
+          "Complete reviewer and malformed-input regression suite",
+          "Original PR7 whole-byte/provenance tests and new strict dependency integration",
+          "Complete agent-vault and native backup Python tests",
+          "Actual MCP stdio search, inspection and missing-assessment KEEP round trip",
+          "Skill/tool contract consistency"
+        ],
+        "realMcpStdioExercised": true,
+        "sourceSha256": {
+          "tools/dependency_review.py": "e14ca8ae148523ef39cf8fb25dc08a99e128a1c9c2d9f3041d38dae98ffbd3a3",
+          "tools/library_migration.py": "1e29bc1884f0daee6be2fc38bfc9a2cb862a3fc868ba9c43f66bd982a33d774a",
+          "tools/migration_guard.py": "cf9da732cd051925d5cd3bc729330ba705f942953d502151282e4a65ac88be41",
+          "tools/test_dependency_review.py": "d4de62c2e95e389325db67ff8da3aefbb5c82109043fce67a193d9d08705fb1b",
+          "tools/test_library_migration.py": "a3821e4e81b2f137834b1b635aa30e3681bf8f9d01c0fe5d5cba3431a1301832",
+          "tools/agent_vault/native_integration/vault_tools.py": "3466554bae7583754170295a61f62d9834c895af8ada4abee576822524494886",
+          "tools/agent_vault/native_integration/mcp_app.py": "216b46a74832a7ba1172bce9ba418b856d1e83cbd68bda99a88ae3ce013f4f2c",
+          "tools/agent_vault/native_integration/test_vault_tools.py": "f79ef9a96003ea9c576645e4bfe6d6b691ac966b40ebb83ae0a5f7ac7d64b943",
+          "tools/agent_vault/native_integration/test_mcp_protocol.py": "2831580fb8702ae835afe6f0cd523ca3cfdba58ee8f3885c38432993789193b7",
+          "skills/apkbox-agent-vault/references/tool-contract.md": "78c0ed8a3c1b72f814b238d22f07cee54589f401c0056c593cef630e126aede6",
+          "skills/apkbox-agent-vault/references/recovery-policy.md": "f1a9a99f9ae1383d2508a0bfd6caa4d6b9c2f2237c4e1f31fbe21f8e3cf1629e",
+          "tools/DEPENDENCY-REVIEW.md": "748f68bb8fa8825baf642e0a5bd9f290c0f11c3810df93b0904b7b984404c9b6",
+          "tools/fixtures/dependency-review-v1.json": "d18a2467d025b5cd2d8eb6c9e2d7d25dde3ece85e3f9094187a6efd90df14602",
+          "tools/fixtures/redundant-apk-review.json": "0625dd786a364312e2b4d25d1919198404ec822676576fd35329289bc49958c2"
+        },
+        "sharedRegressionVectors": {
+          "path": "tools/fixtures/dependency-review-v1.json",
+          "count": 26,
+          "data": "Synthetic identities/evidence. NDK split lengths match the policy; original user bytes were not opened."
+        }
+      }
+    }
+  ]
 }

@@ -12,6 +12,25 @@ The reviewer returns `KEEP` unless every required assessment is complete, consis
 - DW Space uses the same contract and shared regression vectors. Hash groups and storage estimates remain observations. Rows without the required assessment remain KEEP.
 - The Android disk scanner has no authoritative completed-review source. Its hash match remains informational; the inspection UI and legacy path-only deletion API stay blocked until a verified review flow is wired. A Python/MCP report is not automatically imported into Android.
 
+### PR #7 provenance adapter
+
+The recovery adapter preserves the complete original provenance in its receipt.
+Its required fields remain `originalNames`, `libraryFileId`, `libraryPath`,
+`buildLabels`, `featureNotes`, `testResults`, `rollbackContext`, `sourceRevision`,
+`sourceFiles`, `historicalVersionsVerified`, and `partialInspectionVerified`.
+The supported optional fields are `libraryVersionId`, `libraryRevision`,
+`originalIds`, `originalLinks`, `aliases`, `roles`, `holds`,
+`excludedFromCleanup`, and `conflicts`.
+
+Any additional provenance field adds an authoritative KEEP hold. Fields such as
+`protected`, `dependencyState`, prior cleanup decisions and deletion flags cannot
+be silently dropped while the adapter selects supported candidate fields. The
+receipt retains their values for investigation; whole-byte verification still
+occurs. If both Library revision fields are present, they must agree in value and
+JSON type (exact numeric integer spellings are equivalent). A conflict forces
+KEEP even when the assessment matches one of the two values. `sourceRevision`
+continues to identify source code and is never substituted for a Library revision.
+
 ## Candidate and assessment
 
 Input is `{"candidate": {...}, "assessment": {...}}`. Candidate values come from the authoritative current inventory. Never fill missing source identity or history from the submitted assessment or a guessed filename match.

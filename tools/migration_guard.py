@@ -16,6 +16,10 @@ REQUIRED_PROVENANCE = (
     "featureNotes", "testResults", "rollbackContext", "sourceRevision",
     "sourceFiles", "historicalVersionsVerified", "partialInspectionVerified",
 )
+OPTIONAL_PROVENANCE = (
+    "libraryVersionId", "libraryRevision", "originalIds", "originalLinks",
+    "aliases", "roles", "holds", "excludedFromCleanup", "conflicts",
+)
 
 
 def audit_replicas(original, replicas, provenance, user_approved=False, *, dependency_assessment=None):
@@ -93,7 +97,24 @@ def audit_replicas(original, replicas, provenance, user_approved=False, *, depen
     for key in ("roles", "holds", "excludedFromCleanup", "conflicts"):
         if key in provenance:
             candidate[key] = deepcopy(provenance[key])
+    # Selecting the supported candidate fields must not erase authoritative
+    # restrictions carried by an older or newer provenance producer. Retain the
+    # complete original provenance in the receipt and attach an explicit hold.
+    adapter_reasons = []
+    if set(provenance) - set(REQUIRED_PROVENANCE) - set(OPTIONAL_PROVENANCE):
+        adapter_reasons.append("UNRECOGNIZED_PROVENANCE_FIELD")
+    if "libraryVersionId" in provenance and "libraryRevision" in provenance:
+        left, right = provenance["libraryVersionId"], provenance["libraryRevision"]
+        same_type = type(left) is type(right) or type(left) in (int, float) and type(right) in (int, float)
+        if not same_type or left != right:
+            adapter_reasons.append("CONFLICTING_LIBRARY_REVISION")
+    if adapter_reasons:
+        original_holds = candidate.get("holds", [])
+        candidate["holds"] = (deepcopy(original_holds) if isinstance(original_holds, list)
+                              else ["MALFORMED_PROVENANCE_HOLDS"])
+        candidate["holds"].extend(adapter_reasons)
     dependency_review = review_candidate(candidate, dependency_assessment)
+    dependency_review["reasons"].extend(adapter_reasons)
     if dependency_review["recommendationEligible"]:
         # Do not let an otherwise complete report substitute untested copies
         # for the exact exports read back above. Provider/account declarations

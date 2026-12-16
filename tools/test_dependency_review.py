@@ -372,3 +372,50 @@ def test_pr7_provenance_lists_require_nonempty_string_members(tmp_path, field, v
     provenance[field] = value
     with pytest.raises(ValueError):
         audit_replicas(original, replicas, provenance, dependency_assessment=assessment)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("protected", True), ("dependencyState", "required"),
+    ("cleanupDecision", "KEEP"), ("deleteAuthorized", True),
+    ("deleteAuthorized", False), ("deletionAllowed", True),
+    ("unknownContext", "retain this context"),
+])
+def test_pr7_adapter_cannot_drop_unknown_provenance_restrictions(tmp_path, field, value):
+    original, replicas, provenance, assessment = migration_inputs(tmp_path)
+    provenance[field] = value
+    original_provenance = deepcopy(provenance)
+    original_bytes = original.read_bytes()
+    result = audit_replicas(original, replicas, provenance, dependency_assessment=assessment)
+    assert result["twoIndependentCopiesVerified"] is True
+    assert result["cleanupDecision"] == "KEEP"
+    assert result["recommendationEligible"] is False
+    assert result["deleteAuthorized"] is False
+    assert "POLICY_HOLD" in result["dependencyReview"]["reasons"]
+    assert "UNRECOGNIZED_PROVENANCE_FIELD" in result["dependencyReview"]["reasons"]
+    assert result["provenance"] == original_provenance == provenance
+    assert original.read_bytes() == original_bytes
+
+
+@pytest.mark.parametrize("secondary_revision", [1, "0", False, None])
+def test_pr7_adapter_cannot_prefer_one_of_two_conflicting_library_revisions(tmp_path, secondary_revision):
+    original, replicas, provenance, assessment = migration_inputs(tmp_path)
+    provenance["libraryVersionId"] = assessment["artifact"]["revision"]
+    provenance["libraryRevision"] = secondary_revision
+    original_provenance = deepcopy(provenance)
+    result = audit_replicas(original, replicas, provenance, dependency_assessment=assessment)
+    assert result["twoIndependentCopiesVerified"] is True
+    assert result["cleanupDecision"] == "KEEP"
+    assert result["recommendationEligible"] is False
+    assert result["deleteAuthorized"] is False
+    assert "POLICY_HOLD" in result["dependencyReview"]["reasons"]
+    assert "CONFLICTING_LIBRARY_REVISION" in result["dependencyReview"]["reasons"]
+    assert result["provenance"] == original_provenance == provenance
+
+
+def test_pr7_adapter_allows_matching_explicit_library_revisions(tmp_path):
+    original, replicas, provenance, assessment = migration_inputs(tmp_path)
+    provenance["libraryVersionId"] = float(provenance["libraryRevision"])
+    result = audit_replicas(original, replicas, provenance, dependency_assessment=assessment)
+    assert result["cleanupDecision"] == "ELIGIBLE_FOR_REVIEW"
+    assert result["recommendationEligible"] is True
+    assert result["deleteAuthorized"] is False
