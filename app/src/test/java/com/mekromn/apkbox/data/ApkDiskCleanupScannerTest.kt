@@ -14,7 +14,7 @@ import kotlin.random.Random
 
 class ApkDiskCleanupScannerTest {
     @Test
-    fun scanMarksOnlyByteExactVaultCopiesAsSafelyStored() {
+    fun scanReportsOnlyByteExactVaultMatchesAndKeepsAllCandidates() {
         val root = Files.createTempDirectory("apkbox-cleanup-scan-test").toFile()
         try {
             val storedBytes = Random(71).nextBytes(512 * 1024)
@@ -52,19 +52,47 @@ class ApkDiskCleanupScannerTest {
             val different = result.candidates.single { it.path == differentSameSize.absolutePath }
             val nestedExact = result.candidates.single { it.path == secondExactCopy.absolutePath }
 
-            assertTrue(renamed.isSafelyStored)
+            assertTrue(renamed.hasExactVaultMatch)
             assertNotNull(renamed.storedRecord)
-            assertTrue(nestedExact.isSafelyStored)
+            assertTrue(nestedExact.hasExactVaultMatch)
             assertEquals(record.sha256, nestedExact.storedRecord?.sha256)
 
-            // File size alone is never enough to make deletion safe.
-            assertFalse(different.isSafelyStored)
+            // Size and whole-file hash matches are discovery evidence, not cleanup approval.
+            assertFalse(different.hasExactVaultMatch)
             assertNull(different.storedRecord)
+            result.candidates.forEach { candidate ->
+                assertEquals(CleanupDependencyGate.Decision.KEEP, candidate.cleanupReview.decision)
+                assertFalse(candidate.cleanupReview.canRecommendRemoval)
+                assertFalse(candidate.cleanupReview.deleteAuthorized)
+            }
         } finally {
             root.deleteRecursively()
         }
     }
 
+    @Test
+    @Suppress("DEPRECATION")
+    fun legacyPathOnlyDeleteRefusesEveryTargetWithoutRequiringAndroidContext() {
+        val paths = listOf("/Downloads/rollback.apk", "/Downloads/duplicate.apk", "/Downloads/rollback.apk")
+        // Null proves this blocked route never touches Android or a filesystem API.
+        val result = ApkDiskCleanupScanner.delete(null, paths)
+        assertTrue(result.deletedPaths.isEmpty())
+        assertEquals(paths.toSet(), result.failedPaths)
+        assertEquals(0L, result.bytesReclaimed)
+        assertTrue(result.blockedByDependencyReview)
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun emptyLegacyDeleteRequestDoesNotProduceAuthorization() {
+        val result = ApkDiskCleanupScanner.delete(null, emptyList())
+        assertTrue(result.deletedPaths.isEmpty())
+        assertTrue(result.failedPaths.isEmpty())
+        assertEquals(0L, result.bytesReclaimed)
+        assertTrue(result.blockedByDependencyReview)
+    }
+
     private fun sha256(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 }
+

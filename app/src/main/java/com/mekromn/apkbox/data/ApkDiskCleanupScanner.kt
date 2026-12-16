@@ -2,7 +2,6 @@ package com.mekromn.apkbox.data
 
 import android.content.ContentUris
 import android.content.Context
-import android.media.MediaScannerConnection
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
@@ -15,7 +14,8 @@ import java.security.MessageDigest
 /**
  * Finds APK files in shared storage and identifies exact byte-for-byte copies already stored in
  * APKbox. Matching is always SHA-256 based; filename, package metadata, version code, and file size
- * are only discovery/prefilter hints and are never proof that a disk copy is safely recoverable.
+ * are only discovery/prefilter hints. Even an exact vault match is not proof of independent
+ * recovery, dependency safety, or eligibility for a cleanup recommendation.
  *
  * On Android 10+ the cleanup path prefers MediaStore content streams for indexed APKs, while still
  * merging direct-filesystem discovery so unindexed files are not lost. This avoids making the whole
@@ -30,7 +30,9 @@ object ApkDiskCleanupScanner {
         val storedRecord: ApkRecord?,
         val hashReadFailed: Boolean = false,
     ) {
-        val isSafelyStored: Boolean get() = storedRecord != null
+        val hasExactVaultMatch: Boolean get() = storedRecord != null && !hashReadFailed
+        val cleanupReview: CleanupDependencyGate.Review
+            get() = CleanupDependencyGate.reviewUnassessedCandidate(hasExactVaultMatch, hashReadFailed)
     }
 
     data class ScanResult(
@@ -44,6 +46,7 @@ object ApkDiskCleanupScanner {
         val deletedPaths: Set<String>,
         val failedPaths: Set<String>,
         val bytesReclaimed: Long,
+        val blockedByDependencyReview: Boolean = false,
     )
 
     private data class Source(
@@ -261,7 +264,7 @@ object ApkDiskCleanupScanner {
             }
             .distinctBy { it.path.lowercase() }
             .sortedWith(
-                compareByDescending<Candidate> { it.isSafelyStored }
+                compareByDescending<Candidate> { it.hasExactVaultMatch }
                     .thenBy { it.hashReadFailed }
                     .thenByDescending { it.sizeBytes }
                     .thenBy { it.name.lowercase() }
@@ -294,41 +297,19 @@ object ApkDiskCleanupScanner {
         }
     }
 
-    fun delete(context: Context, paths: Collection<String>): DeleteResult {
-        val deleted = LinkedHashSet<String>()
-        val failed = LinkedHashSet<String>()
-        var bytesReclaimed = 0L
-
-        paths.distinct().forEach { path ->
-            val file = File(path)
-            if (!runCatching { file.isFile && file.extension.equals("apk", ignoreCase = true) }.getOrDefault(false)) {
-                failed += path
-                return@forEach
-            }
-            val size = runCatching { file.length() }.getOrDefault(0L)
-            if (runCatching { file.delete() }.getOrDefault(false)) {
-                deleted += path
-                bytesReclaimed += size
-            } else {
-                failed += path
-            }
-        }
-
-        if (deleted.isNotEmpty()) {
-            runCatching {
-                MediaScannerConnection.scanFile(
-                    context.applicationContext,
-                    deleted.toTypedArray(),
-                    null,
-                    null,
-                )
-            }
-        }
-
-        return DeleteResult(
-            deletedPaths = deleted,
-            failedPaths = failed,
-            bytesReclaimed = bytesReclaimed,
-        )
-    }
+    /**
+     * Retained for callers of the old API, but deliberately non-mutating. Paths and a local
+     * hash match cannot prove functional dependencies, independent restore, historical-link
+     * impact, or separately approved exact Trash targets. No verified review source is wired
+     * into this scanner, so neither the UI nor a direct caller can bypass KEEP.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    @Deprecated("Path-only deletion is blocked; a verified dependency assessment is required")
+    fun delete(context: Context?, paths: Collection<String>): DeleteResult = DeleteResult(
+        deletedPaths = emptySet(),
+        failedPaths = CleanupDependencyGate.blockedPathsForUnreviewedDeletion(paths),
+        bytesReclaimed = 0L,
+        blockedByDependencyReview = true,
+    )
 }
+

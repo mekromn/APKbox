@@ -1,0 +1,262 @@
+{
+  "schema": "apkbox-native-dependency-gate-validation/v1",
+  "recordedAtUtc": "2026-12-16T05:14:41.240490+00:00",
+  "implementationBase": "5e8ff1c6560ef935ae43a4722f650c3f40af3d40",
+  "scope": "Fail-closed native cleanup recommendation and legacy path-only deletion guards",
+  "sourceSha256": {
+    "app/src/main/java/com/mekromn/apkbox/data/ApkDiskCleanupScanner.kt": "6735d33066849f7cb1bc8fa16b86216e4251e09e51feb2067fea555ca83c08b6",
+    "app/src/main/java/com/mekromn/apkbox/data/CleanupDependencyGate.kt": "a1eb657aa0219b0ebbbdc40df1e3f4414f06ece66bcfca73617c60e525b3a946",
+    "app/src/main/java/com/mekromn/apkbox/ui/ApkCleanupScreen.kt": "cc7762cb0cc62f932238779af9995568350b63eaeab32af680a73ba46750e942",
+    "app/src/test/java/com/mekromn/apkbox/data/ApkDiskCleanupScannerTest.kt": "2178cc1327085c9efb4703e357254d2044ec2e6ee2fd7f51f215d8f5efd7ab79",
+    "app/src/test/java/com/mekromn/apkbox/data/CleanupDependencyGateTest.kt": "86f6409b2a56155e41a9a43ff30fd00ad4f476ea689ec42286b6381cc5975675"
+  },
+  "toolchain": {
+    "java": "OpenJDK 21.0.13.1 (Debian)",
+    "kotlin": "2.1.21",
+    "jvmTarget": "17",
+    "junit": "4.13.2",
+    "dependencies": {
+      "source": "Maven Central",
+      "coordinates": [
+        [
+          "org.jetbrains.kotlin",
+          "kotlin-compiler-embeddable",
+          "2.1.21"
+        ],
+        [
+          "org.jetbrains.kotlin",
+          "kotlin-stdlib",
+          "2.1.21"
+        ],
+        [
+          "org.jetbrains.kotlin",
+          "kotlin-script-runtime",
+          "2.1.21"
+        ],
+        [
+          "org.jetbrains.kotlin",
+          "kotlin-reflect",
+          "1.6.10"
+        ],
+        [
+          "org.jetbrains.kotlin",
+          "kotlin-daemon-embeddable",
+          "2.1.21"
+        ],
+        [
+          "org.jetbrains.intellij.deps",
+          "trove4j",
+          "1.0.20200330"
+        ],
+        [
+          "org.jetbrains.kotlinx",
+          "kotlinx-coroutines-core-jvm",
+          "1.8.0"
+        ],
+        [
+          "org.jetbrains",
+          "annotations",
+          "13.0"
+        ],
+        [
+          "junit",
+          "junit",
+          "4.13.2"
+        ],
+        [
+          "org.hamcrest",
+          "hamcrest-core",
+          "1.3"
+        ]
+      ],
+      "files": [
+        {
+          "file": "kotlin-compiler-embeddable-2.1.21.jar",
+          "sizeBytes": 56958642,
+          "sha256": "67a2e3673765f097725608cc7c843b0d8fdd94bd9af41327211361614aa57d49",
+          "mavenSha1Verified": true
+        },
+        {
+          "file": "kotlin-stdlib-2.1.21.jar",
+          "sizeBytes": 1724058,
+          "sha256": "263bdc679e1f62012db7b091796279b6d71cf36f4797a98ff1ace05835f201c8",
+          "mavenSha1Verified": true
+        },
+        {
+          "file": "kotlin-script-runtime-2.1.21.jar",
+          "sizeBytes": 43365,
+          "sha256": "d8221f445854f30ac92c248d543609e0ecb5d85bb5ba34c043684b013cb5b897",
+          "mavenSha1Verified": true
+        },
+        {
+          "file": "kotlin-reflect-1.6.10.jar",
+          "sizeBytes": 3038560,
+          "sha256": "3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203",
+          "mavenSha1Verified": true
+        },
+        {
+          "file": "kotlin-daemon-embeddable-2.1.21.jar",
+          "sizeBytes": 345429,
+          "sha256": "9401effd82de8606df3289308a275cc1d3573768665ca5edd09dc319c71715f4",
+          "mavenSha1Verified": true
+        },
+        {
+          "file": "trove4j-1.0.20200330.jar",
+          "sizeBytes": 572985,
+          "sha256": "c5fd725bffab51846bf3c77db1383c60aaaebfe1b7fe2f00d23fe1b7df0a439d",
+          "mavenSha1Verified": true
+        },
+        {
+          "file": "kotlinx-coroutines-core-jvm-1.8.0.jar",
+          "sizeBytes": 1548360,
+          "sha256": "9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5",
+          "mavenSha1Verified": true
+        },
+        {
+          "file": "annotations-13.0.jar",
+          "sizeBytes": 17536,
+          "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
+          "mavenSha1Verified": true
+        },
+        {
+          "file": "junit-4.13.2.jar",
+          "sizeBytes": 384581,
+          "sha256": "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3",
+          "mavenSha1Verified": true
+        },
+        {
+          "file": "hamcrest-core-1.3.jar",
+          "sizeBytes": 45024,
+          "sha256": "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9",
+          "mavenSha1Verified": true
+        }
+      ]
+    }
+  },
+  "tests": [
+    {
+      "name": "Android-free dependency gate",
+      "passed": 4,
+      "failed": 0,
+      "compileCommand": [
+        "java",
+        "-cp",
+        "/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/annotations-13.0.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/hamcrest-core-1.3.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/junit-4.13.2.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-compiler-embeddable-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-daemon-embeddable-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-reflect-1.6.10.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-script-runtime-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-stdlib-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/trove4j-1.0.20200330.jar",
+        "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+        "-no-stdlib",
+        "-no-reflect",
+        "-jvm-target",
+        "17",
+        "-classpath",
+        "/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/annotations-13.0.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/hamcrest-core-1.3.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/junit-4.13.2.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-compiler-embeddable-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-daemon-embeddable-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-reflect-1.6.10.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-script-runtime-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-stdlib-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/trove4j-1.0.20200330.jar",
+        "-d",
+        "/workspace/scratch/e80f6fbb0739/native-kotlin-validation/compiled/gate-tests.jar",
+        "/workspace/scratch/e80f6fbb0739/APKbox/app/src/main/java/com/mekromn/apkbox/data/CleanupDependencyGate.kt",
+        "/workspace/scratch/e80f6fbb0739/APKbox/app/src/test/java/com/mekromn/apkbox/data/CleanupDependencyGateTest.kt"
+      ],
+      "runCommand": [
+        "java",
+        "-cp",
+        "/workspace/scratch/e80f6fbb0739/native-kotlin-validation/compiled/gate-tests.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/annotations-13.0.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/hamcrest-core-1.3.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/junit-4.13.2.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-compiler-embeddable-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-daemon-embeddable-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-reflect-1.6.10.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-script-runtime-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-stdlib-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/trove4j-1.0.20200330.jar",
+        "org.junit.runner.JUnitCore",
+        "com.mekromn.apkbox.data.CleanupDependencyGateTest"
+      ],
+      "compileExitCode": 0,
+      "runExitCode": 0,
+      "compileOutput": "",
+      "testOutput": "JUnit version 4.13.2\n....\nTime: 0.029\n\nOK (4 tests)\n\n"
+    },
+    {
+      "name": "Actual scanner path-only deletion API with throwing compile-only Android signatures",
+      "passed": 2,
+      "failed": 0,
+      "compileCommand": [
+        "java",
+        "-cp",
+        "/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/annotations-13.0.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/hamcrest-core-1.3.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/junit-4.13.2.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-compiler-embeddable-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-daemon-embeddable-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-reflect-1.6.10.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-script-runtime-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-stdlib-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/trove4j-1.0.20200330.jar",
+        "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+        "-no-stdlib",
+        "-no-reflect",
+        "-jvm-target",
+        "17",
+        "-classpath",
+        "/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/annotations-13.0.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/hamcrest-core-1.3.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/junit-4.13.2.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-compiler-embeddable-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-daemon-embeddable-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-reflect-1.6.10.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-script-runtime-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-stdlib-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/trove4j-1.0.20200330.jar",
+        "-d",
+        "/workspace/scratch/e80f6fbb0739/native-kotlin-validation/compiled/scanner-api-tests.jar",
+        "/workspace/scratch/e80f6fbb0739/native-kotlin-validation/scanner-stubs/AndroidContent.kt",
+        "/workspace/scratch/e80f6fbb0739/native-kotlin-validation/scanner-stubs/AndroidDatabase.kt",
+        "/workspace/scratch/e80f6fbb0739/native-kotlin-validation/scanner-stubs/AndroidNet.kt",
+        "/workspace/scratch/e80f6fbb0739/native-kotlin-validation/scanner-stubs/AndroidOs.kt",
+        "/workspace/scratch/e80f6fbb0739/native-kotlin-validation/scanner-stubs/AndroidProvider.kt",
+        "/workspace/scratch/e80f6fbb0739/native-kotlin-validation/scanner-stubs/HexSupport.kt",
+        "/workspace/scratch/e80f6fbb0739/native-kotlin-validation/scanner-stubs/RunDeleteApiTests.kt",
+        "/workspace/scratch/e80f6fbb0739/APKbox/app/src/main/java/com/mekromn/apkbox/data/CleanupDependencyGate.kt",
+        "/workspace/scratch/e80f6fbb0739/APKbox/app/src/main/java/com/mekromn/apkbox/data/ApkDiskCleanupScanner.kt",
+        "/workspace/scratch/e80f6fbb0739/APKbox/app/src/test/java/com/mekromn/apkbox/data/ApkDiskCleanupScannerTest.kt",
+        "/workspace/scratch/e80f6fbb0739/APKbox-composed/app/src/main/java/com/mekromn/apkbox/model/Models.kt"
+      ],
+      "runCommand": [
+        "java",
+        "-cp",
+        "/workspace/scratch/e80f6fbb0739/native-kotlin-validation/compiled/scanner-api-tests.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/annotations-13.0.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/hamcrest-core-1.3.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/junit-4.13.2.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-compiler-embeddable-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-daemon-embeddable-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-reflect-1.6.10.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-script-runtime-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-stdlib-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/trove4j-1.0.20200330.jar",
+        "RunDeleteApiTestsKt"
+      ],
+      "compileExitCode": 0,
+      "runExitCode": 0,
+      "compileOutput": "",
+      "testOutput": "legacyPathOnlyDeleteRefusesEveryTargetWithoutRequiringAndroidContext: tests=1, failures=0\nemptyLegacyDeleteRequestDoesNotProduceAuthorization: tests=1, failures=0\n"
+    },
+    {
+      "name": "Kotlin parser validation of five modified source/test files",
+      "passed": 5,
+      "failed": 0,
+      "compileCommand": [
+        "java",
+        "-cp",
+        "/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/annotations-13.0.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/hamcrest-core-1.3.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/junit-4.13.2.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-compiler-embeddable-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-daemon-embeddable-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-reflect-1.6.10.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-script-runtime-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-stdlib-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/trove4j-1.0.20200330.jar",
+        "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+        "-no-stdlib",
+        "-no-reflect",
+        "-jvm-target",
+        "17",
+        "-classpath",
+        "/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/annotations-13.0.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/hamcrest-core-1.3.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/junit-4.13.2.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-compiler-embeddable-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-daemon-embeddable-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-reflect-1.6.10.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-script-runtime-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-stdlib-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/trove4j-1.0.20200330.jar",
+        "-d",
+        "/workspace/scratch/e80f6fbb0739/native-kotlin-validation/compiled/syntax-check.jar",
+        "/workspace/scratch/e80f6fbb0739/native-kotlin-validation/SyntaxCheck.kt"
+      ],
+      "runCommand": [
+        "java",
+        "-cp",
+        "/workspace/scratch/e80f6fbb0739/native-kotlin-validation/compiled/syntax-check.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/annotations-13.0.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/hamcrest-core-1.3.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/junit-4.13.2.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-compiler-embeddable-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-daemon-embeddable-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-reflect-1.6.10.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-script-runtime-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlin-stdlib-2.1.21.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/e80f6fbb0739/native-kotlin-validation/dependencies/trove4j-1.0.20200330.jar",
+        "SyntaxCheckKt",
+        "/workspace/scratch/e80f6fbb0739/APKbox/app/src/main/java/com/mekromn/apkbox/data/ApkDiskCleanupScanner.kt",
+        "/workspace/scratch/e80f6fbb0739/APKbox/app/src/main/java/com/mekromn/apkbox/data/CleanupDependencyGate.kt",
+        "/workspace/scratch/e80f6fbb0739/APKbox/app/src/main/java/com/mekromn/apkbox/ui/ApkCleanupScreen.kt",
+        "/workspace/scratch/e80f6fbb0739/APKbox/app/src/test/java/com/mekromn/apkbox/data/ApkDiskCleanupScannerTest.kt",
+        "/workspace/scratch/e80f6fbb0739/APKbox/app/src/test/java/com/mekromn/apkbox/data/CleanupDependencyGateTest.kt"
+      ],
+      "compileExitCode": 0,
+      "runExitCode": 0,
+      "testOutput": "PASS Kotlin syntax: ApkDiskCleanupScanner.kt\nPASS Kotlin syntax: CleanupDependencyGate.kt\nPASS Kotlin syntax: ApkCleanupScreen.kt\nPASS Kotlin syntax: ApkDiskCleanupScannerTest.kt\nPASS Kotlin syntax: CleanupDependencyGateTest.kt\n"
+    }
+  ],
+  "compileOnlySupportSources": {
+    "AndroidContent.kt": "@file:Suppress(\"UNUSED_PARAMETER\")\npackage android.content\nimport android.database.Cursor\nimport android.net.Uri\nimport java.io.InputStream\nopen class Context {\n    val applicationContext: Context get() = error(\"Android stub must not be used\")\n    val contentResolver: ContentResolver get() = error(\"Android stub must not be used\")\n}\nclass ContentResolver {\n    fun query(uri: Uri, projection: Array<String>, selection: String, selectionArgs: Array<String>, sortOrder: String?): Cursor? = error(\"Android stub must not be used\")\n    fun openInputStream(uri: Uri): InputStream? = error(\"Android stub must not be used\")\n}\nobject ContentUris {\n    fun withAppendedId(uri: Uri, id: Long): Uri = error(\"Android stub must not be used\")\n}\n\n",
+    "AndroidDatabase.kt": "package android.database\ninterface Cursor : AutoCloseable {\n    fun getColumnIndexOrThrow(name: String): Int\n    fun getColumnIndex(name: String): Int\n    fun moveToNext(): Boolean\n    fun getLong(index: Int): Long\n    fun getString(index: Int): String?\n    fun isNull(index: Int): Boolean\n}\n\n",
+    "AndroidNet.kt": "package android.net\nclass Uri\n\n",
+    "AndroidOs.kt": "package android.os\nimport java.io.File\nobject Build {\n    object VERSION { val SDK_INT: Int get() = error(\"Android stub must not be used\") }\n    object VERSION_CODES { const val Q: Int = 29 }\n}\nobject Environment {\n    fun getExternalStorageDirectory(): File = error(\"Android stub must not be used\")\n}\n\n",
+    "AndroidProvider.kt": "@file:Suppress(\"UNUSED_PARAMETER\")\npackage android.provider\nimport android.content.Context\nimport android.net.Uri\nobject MediaStore {\n    const val VOLUME_EXTERNAL_PRIMARY = \"external_primary\"\n    fun getExternalVolumeNames(context: Context): Set<String> = error(\"Android stub must not be used\")\n    object Files {\n        fun getContentUri(volume: String): Uri = error(\"Android stub must not be used\")\n    }\n    object MediaColumns {\n        const val _ID = \"_id\"\n        const val DISPLAY_NAME = \"_display_name\"\n        const val SIZE = \"_size\"\n        const val DATE_MODIFIED = \"date_modified\"\n        const val RELATIVE_PATH = \"relative_path\"\n    }\n}\n\n",
+    "HexSupport.kt": "package com.mekromn.apkbox.data\n// Unchanged helper from PR11 ApkInspector.kt, used only to compile scanner JVM tests.\ninternal fun ByteArray.toHex(): String = joinToString(separator = \"\") { byte -> \"%02x\".format(byte) }\n\n",
+    "RunDeleteApiTests.kt": "import org.junit.runner.JUnitCore\nimport org.junit.runner.Request\nimport com.mekromn.apkbox.data.ApkDiskCleanupScannerTest\nfun main() {\n    val names = listOf(\n        \"legacyPathOnlyDeleteRefusesEveryTargetWithoutRequiringAndroidContext\",\n        \"emptyLegacyDeleteRequestDoesNotProduceAuthorization\",\n    )\n    for (name in names) {\n        val result = JUnitCore().run(Request.method(ApkDiskCleanupScannerTest::class.java, name))\n        result.failures.forEach { println(it.trace) }\n        println(\"$name: tests=${result.runCount}, failures=${result.failureCount}\")\n        check(result.wasSuccessful() && result.runCount == 1)\n    }\n}\n\n"
+  },
+  "syntaxCheckerSource": "import java.io.File\nimport org.jetbrains.kotlin.cli.jvm.compiler.EnvironmentConfigFiles\nimport org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment\nimport org.jetbrains.kotlin.config.CompilerConfiguration\nimport org.jetbrains.kotlin.psi.KtPsiFactory\nimport org.jetbrains.kotlin.com.intellij.openapi.util.Disposer\nimport org.jetbrains.kotlin.com.intellij.psi.PsiErrorElement\nimport org.jetbrains.kotlin.com.intellij.psi.util.PsiTreeUtil\n\nfun main(args: Array<String>) {\n    val disposable = Disposer.newDisposable()\n    try {\n        val environment = KotlinCoreEnvironment.createForProduction(\n            disposable,\n            CompilerConfiguration(),\n            EnvironmentConfigFiles.JVM_CONFIG_FILES,\n        )\n        val factory = KtPsiFactory(environment.project, false)\n        var failures = 0\n        for (path in args) {\n            val source = File(path)\n            val parsed = factory.createFile(source.name, source.readText())\n            val errors = PsiTreeUtil.collectElementsOfType(parsed, PsiErrorElement::class.java)\n            if (errors.isEmpty()) {\n                println(\"PASS Kotlin syntax: ${source.name}\")\n            } else {\n                failures += errors.size\n                errors.forEach { println(\"FAIL ${source.name}:${it.textOffset}: ${it.errorDescription}\") }\n            }\n        }\n        check(failures == 0) { \"$failures Kotlin syntax errors\" }\n    } finally {\n        Disposer.dispose(disposable)\n    }\n}\n",
+  "limits": [
+    "Android signatures are compile-only test stubs whose methods throw; these tests do not validate Android platform behavior.",
+    "The Compose UI was syntax-parsed, not typechecked against Compose dependencies, built into an APK, installed or exercised.",
+    "The existing scanner filesystem-discovery JUnit method was not run; only its two new non-mutating deletion-guard methods were selected.",
+    "No API 36 emulator or physical device validation was performed.",
+    "No GitHub Actions ran, no system packages were changed, and no original user file was moved or deleted.",
+    "Compiler and dependency jars are temporary validation tooling, excluded from the repository evidence."
+  ]
+}

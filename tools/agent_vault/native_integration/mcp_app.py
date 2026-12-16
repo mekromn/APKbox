@@ -87,6 +87,15 @@ def start_server(transport='stdio'):
         """Report logical and unique chunk bytes. Replication costs are excluded."""
         return tools.stats()
 
+    @server.tool()
+    def apkbox_cleanup_review(candidate:dict,assessment:dict|None=None)->dict:
+        """Review functional dependencies and independent recovery evidence before
+        cleanup advice. Missing, conflicting or stale evidence means KEEP.
+        Supplied identities and references must come from verified inventory and
+        real evidence. Every result has deleteAuthorized:false. No file changes.
+        """
+        return tools.cleanup_review(candidate,assessment)
+
     server.run(transport=transport)
 
 

@@ -69,3 +69,25 @@ def test_preview_entry_is_bounded_and_original_is_unchanged(tmp_path):
     with pytest.raises(ValueError):svc.preview_entry(h2,'classes.dex',0,65537)
     assert b'original binary AXML placeholder' in b.read_bytes()
 
+
+def test_cleanup_review_keeps_hash_verified_apk_without_functional_assessment(tmp_path):
+    a,b,h1,h2,svc=setup(tmp_path)
+    backup_before=hashlib.sha256(svc.backup.read_bytes()).hexdigest()
+    assert svc.verify(h1)['fullFileVerified'] is True
+    result=svc.cleanup_review({'id':'source41','revision':0,'sha256':h1,
+        'sizeBytes':a.stat().st_size,'name':a.name,'originalNames':[a.name],
+        'originalIds':['source41'],'aliases':[],
+        'originalLinks':['https://chatgpt.com/library?file_id=source41']})
+    assert result['decision']=='KEEP'
+    assert result['recommendationEligible'] is False
+    assert result['deleteAuthorized'] is False
+    assert 'MISSING_ASSESSMENT' in result['reasons']
+    assert hashlib.sha256(svc.backup.read_bytes()).hexdigest()==backup_before
+    assert not list(svc.export_dir.iterdir())
+
+
+def test_cleanup_review_does_not_need_to_open_or_modify_a_vault():
+    result=VaultTools.cleanup_review(None,{'decision':'ELIGIBLE_FOR_REVIEW'})
+    assert result['decision']=='KEEP'
+    assert result['deleteAuthorized'] is False
+

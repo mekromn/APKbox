@@ -8,10 +8,16 @@ import base64
 import hashlib
 import json
 from pathlib import Path
+import sys
 import zipfile
 
 from apkbox_native import ApkboxNativeBackup, _ZipChunkSource
 from agent_vault import ChunkReader, SHA_RE, digest
+
+# The native MCP service can also run as a standalone script from this directory.
+# Add this checkout's tools directory for the shared policy implementation.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from dependency_review import review_candidate
 
 MAX_TOOL_BYTES = 65536
 
@@ -21,6 +27,11 @@ class VaultTools:
         self.reader=ApkboxNativeBackup(self.backup)
         self.export_dir=Path(export_dir)
         self.export_dir.mkdir(parents=True, exist_ok=True)
+
+    @staticmethod
+    def cleanup_review(candidate, assessment=None):
+        """Assess supplied dependency evidence; never authorize or perform Trash."""
+        return review_candidate(candidate, assessment)
 
     @staticmethod
     def _brief(rec):

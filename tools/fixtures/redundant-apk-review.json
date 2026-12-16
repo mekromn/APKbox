@@ -1,0 +1,246 @@
+{
+  "candidate": {
+    "id": "library:fixture-redundant",
+    "revision": 0,
+    "sha256": "5bb1f7f9262435be64b922e7b729eb596a0b3457468f4b6ccb6f4ee7004a0573",
+    "sizeBytes": 24,
+    "name": "redundant.apk",
+    "originalNames": [
+      "redundant.apk",
+      "release-copy.apk"
+    ],
+    "originalLinks": [
+      "https://chatgpt.com/library?file_id=libfile_fixture&account_id=personal"
+    ],
+    "originalIds": [
+      "library:fixture-redundant",
+      "libfile_fixture"
+    ],
+    "aliases": [
+      "release-fixture-v1"
+    ],
+    "path": "/fixtures/redundant.apk"
+  },
+  "assessment": {
+    "schema": "apkbox-dependency-impact/v1",
+    "artifact": {
+      "id": "library:fixture-redundant",
+      "revision": 0,
+      "sha256": "5bb1f7f9262435be64b922e7b729eb596a0b3457468f4b6ccb6f4ee7004a0573",
+      "sizeBytes": 24
+    },
+    "reviewedAt": "2026-12-15T20:00:00Z",
+    "expiresAt": "2026-12-16T20:00:00Z",
+    "roles": [
+      "ordinary-duplicate"
+    ],
+    "scope": {
+      "inScope": true,
+      "evidenceRefs": [
+        "fixture://scope"
+      ]
+    },
+    "checks": {
+      "projectHistory": {
+        "status": "clear",
+        "evidenceRefs": [
+          "fixture://checks/projectHistory"
+        ],
+        "rationale": "The fixture has no required functional dependency at this exact revision."
+      },
+      "pinnedToolchain": {
+        "status": "clear",
+        "evidenceRefs": [
+          "fixture://checks/pinnedToolchain"
+        ],
+        "rationale": "The fixture has no required functional dependency at this exact revision."
+      },
+      "externalFailures": {
+        "status": "clear",
+        "evidenceRefs": [
+          "fixture://checks/externalFailures"
+        ],
+        "rationale": "The fixture has no required functional dependency at this exact revision."
+      },
+      "ciScripts": {
+        "status": "clear",
+        "evidenceRefs": [
+          "fixture://checks/ciScripts"
+        ],
+        "rationale": "The fixture has no required functional dependency at this exact revision."
+      },
+      "offlineRecovery": {
+        "status": "clear",
+        "evidenceRefs": [
+          "fixture://checks/offlineRecovery"
+        ],
+        "rationale": "The fixture has no required functional dependency at this exact revision."
+      },
+      "sourceDependencies": {
+        "status": "clear",
+        "evidenceRefs": [
+          "fixture://checks/sourceDependencies"
+        ],
+        "rationale": "The fixture has no required functional dependency at this exact revision."
+      },
+      "signingDependencies": {
+        "status": "clear",
+        "evidenceRefs": [
+          "fixture://checks/signingDependencies"
+        ],
+        "rationale": "The fixture has no required functional dependency at this exact revision."
+      },
+      "modelDependencies": {
+        "status": "clear",
+        "evidenceRefs": [
+          "fixture://checks/modelDependencies"
+        ],
+        "rationale": "The fixture has no required functional dependency at this exact revision."
+      },
+      "rollbackMilestones": {
+        "status": "clear",
+        "evidenceRefs": [
+          "fixture://checks/rollbackMilestones"
+        ],
+        "rationale": "The fixture has no required functional dependency at this exact revision."
+      },
+      "agentAccess": {
+        "status": "clear",
+        "evidenceRefs": [
+          "fixture://checks/agentAccess"
+        ],
+        "rationale": "The fixture has no required functional dependency at this exact revision."
+      },
+      "originalLinks": {
+        "status": "clear",
+        "evidenceRefs": [
+          "fixture://checks/originalLinks"
+        ],
+        "rationale": "The fixture has no required functional dependency at this exact revision."
+      }
+    },
+    "recovery": {
+      "independence": {
+        "status": "verified",
+        "evidenceRefs": [
+          "fixture://independent-provider-and-account-loss-test"
+        ]
+      },
+      "replicas": [
+        {
+          "provider": "provider-0",
+          "account": "account-0",
+          "failureDomain": "account-loss-domain-0",
+          "backupId": "backup-0",
+          "offDevice": true,
+          "wholeFileVerified": true,
+          "sha256": "5bb1f7f9262435be64b922e7b729eb596a0b3457468f4b6ccb6f4ee7004a0573",
+          "sizeBytes": 24,
+          "verifiedAt": "2026-12-15T19:00:00Z",
+          "readbackRef": "fixture://readback-0",
+          "restore": {
+            "status": "verified",
+            "evidenceRefs": [
+              "fixture://fresh-restore-0"
+            ],
+            "freshEnvironment": true,
+            "usable": true
+          },
+          "metadata": {
+            "status": "verified",
+            "evidenceRefs": [
+              "fixture://artifact-metadata-0"
+            ]
+          },
+          "standaloneExport": {
+            "status": "verified",
+            "evidenceRefs": [
+              "fixture://export-0"
+            ]
+          }
+        },
+        {
+          "provider": "provider-1",
+          "account": "account-1",
+          "failureDomain": "account-loss-domain-1",
+          "backupId": "backup-1",
+          "offDevice": true,
+          "wholeFileVerified": true,
+          "sha256": "5bb1f7f9262435be64b922e7b729eb596a0b3457468f4b6ccb6f4ee7004a0573",
+          "sizeBytes": 24,
+          "verifiedAt": "2026-12-15T19:00:00Z",
+          "readbackRef": "fixture://readback-1",
+          "restore": {
+            "status": "verified",
+            "evidenceRefs": [
+              "fixture://fresh-restore-1"
+            ],
+            "freshEnvironment": true,
+            "usable": true
+          },
+          "metadata": {
+            "status": "verified",
+            "evidenceRefs": [
+              "fixture://artifact-metadata-1"
+            ]
+          },
+          "standaloneExport": {
+            "status": "verified",
+            "evidenceRefs": [
+              "fixture://export-1"
+            ]
+          }
+        }
+      ]
+    },
+    "preservation": {
+      "originalNames": [
+        "redundant.apk",
+        "release-copy.apk"
+      ],
+      "originalLinks": [
+        "https://chatgpt.com/library?file_id=libfile_fixture&account_id=personal"
+      ],
+      "history": {
+        "status": "complete",
+        "evidenceRefs": [
+          "fixture://version-manifest"
+        ]
+      },
+      "context": {
+        "status": "complete",
+        "evidenceRefs": [
+          "fixture://artifact-relative-context-manifest"
+        ]
+      },
+      "agentAccess": {
+        "status": "verified",
+        "evidenceRefs": [
+          "fixture://fresh-agent-access"
+        ]
+      },
+      "partialInspection": {
+        "status": "verified",
+        "evidenceRefs": [
+          "fixture://partial-inspection"
+        ]
+      },
+      "directLinks": {
+        "evidenceRefs": [
+          "fixture://direct-link-impact"
+        ],
+        "afterRemoval": "breaks",
+        "breakageAccepted": true,
+        "acknowledgementRef": "fixture://user-acknowledges-direct-library-link-breakage"
+      },
+      "originalIds": [
+        "library:fixture-redundant",
+        "libfile_fixture"
+      ],
+      "aliases": [
+        "release-fixture-v1"
+      ],
+      "path": "/fixtures/redundant.apk"
+    }
+  }
+}

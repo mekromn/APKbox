@@ -1,5 +1,19 @@
 # Recoverability, continuity, and cleanup safety
 
+## Enforced reviewer
+
+Before cleanup advice, run `tools/dependency_review.py` or the MCP
+`apkbox_cleanup_review` tool with authoritative current artifact identity and the
+complete evidence contract documented in `tools/DEPENDENCY-REVIEW.md`. PR #7's
+`audit_replicas` also applies this gate through `dependency_assessment`.
+Successful hash recovery without that assessment returns KEEP. Unknown,
+conflicting, missing, malformed or stale evidence also returns KEEP.
+
+Only a fully assessed ordinary duplicate can become `ELIGIBLE_FOR_REVIEW`.
+Every outcome retains `deleteAuthorized: false`; specifically approved Trash
+batches remain separate. The reviewer has no file mutation operation. Native
+Android hash matches and DW Space storage estimates must not bypass this gate.
+
 ## Always treat an artifact as important until dependencies are proven otherwise
 
 Before suggesting an original might be retired, inventory its roles across **all** ongoing projects:
